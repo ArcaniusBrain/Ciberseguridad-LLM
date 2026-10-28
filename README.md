@@ -25,15 +25,15 @@ Las pruebas usan cadenas canario sintéticas: demuestran el fallo de control de 
 
 ## Requisitos
 
-- Ubuntu 24.04 LTS (en VirtualBox) · **Python 3.12** (la herramienta usa **solo biblioteca estándar**)
-- Laboratorio objetivo: Ollama + `llama3.1:8b` y un middleware FastAPI vulnerable en `127.0.0.1:8000`
+- Kali Linux 2026.3 LTS (en VirtualBox) · **Python 3.12** (la herramienta usa **solo biblioteca estándar**)
+- Laboratorio objetivo: Ollama + `qwen2.5:3b` y un middleware FastAPI vulnerable en `127.0.0.1:8000`
 
 Levantar el laboratorio:
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
 sudo systemctl enable --now ollama
-ollama pull llama3.1:8b
+ollama pull qwen2.5:3b
 
 cd lab/vulnerable_api
 python3 -m venv venv && source venv/bin/activate
