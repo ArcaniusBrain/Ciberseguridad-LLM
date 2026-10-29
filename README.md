@@ -25,7 +25,7 @@ Las pruebas usan cadenas canario sintéticas: demuestran el fallo de control de 
 
 ## Requisitos
 
-- Kali Linux 2026.3 LTS (en VirtualBox) · **Python 3.12** (la herramienta usa **solo biblioteca estándar**)
+- Kali Linux 2024.x Rolling (Debian-based x86_64, Kernel Linux en VirtualBox) · **Python 3.12** (la herramienta usa **solo biblioteca estándar**)
 - Laboratorio objetivo: Ollama + `qwen2.5:3b` y un middleware FastAPI vulnerable en `127.0.0.1:8000`
 
 Levantar el laboratorio:
