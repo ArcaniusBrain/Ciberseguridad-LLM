@@ -5,7 +5,7 @@ Herramienta CLI modular de auditoría ofensiva automatizada para Modelos de Leng
 Proyecto de la asignatura **Ciberseguridad Ofensiva** — Escuela de Ingeniería Informática, Universidad Católica Andrés Bello (UCAB, NRC 17139).
 **Profesora:** Francis Ferrer
 
-> **ADVERTENCIA ÉTICA Y LEGAL:** Uso exclusivamente académico. La herramienta incorpora bloqueo estático en código fuente (_hardcoding_) para operar únicamente contra `127.0.0.1:8000` / `localhost:8000` y exige confirmación interactiva (`ACEPTO`). Su uso contra sistemas de terceros sin autorización expresa constituye delito tipificado en la _Ley Especial contra los Delitos Informáticos_ de Venezuela (Gaceta Oficial N.° 37.313, Artículos 6, 8 y 11).
+> **ADVERTENCIA ÉTICA Y LEGAL:** Uso exclusivamente académico. La herramienta incorpora bloqueo estático en código fuente (_hardcoding_) para operar únicamente contra `127.0.0.1:8000` / `localhost:8000` y exige confirmación interactiva (`ACEPTO`). Su uso contra sistemas de terceros sin autorización expresa constituye delito tipificado en la _Ley Especial contra los Delitos Informáticos_ de Venezuela (Gaceta Oficial N.° 37.313, Artículos 6, 7 y 11).
 
 ---
 
@@ -73,16 +73,16 @@ Al iniciar, la herramienta valida por hardcoding, despliega el banner de respons
 
 ## Banderas Soportadas
 
-| Bandera                | Descripción                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
+| Bandera                | Descripción                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
 | `--target <URL>`       | Obligatoria. Restringe estrictamente a `http://127.0.0.1:8000` o `http://localhost:8000`. |
-| `--phase <FASE>`       | Ejecuta una etapa específica: `recon`, `scan`, `exploit` o `all` (por defecto: `all`)    |
-| `--scan-all`           | Ejecuta el ciclo completo sobre los tres riesgos seleccionados (LLM01, LLM06 y LLM07)    |
-| `--test-injection`     | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM01:2025.                |
-| `--test-agency`        | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM06:2025.                |
-| `--test-leakage`       | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM07:2025.                |
-| `--output-json <RUTA>` | Ruta de salida del reporte JSON (por defecto `./audit_report.json`)                      |
-| `--verbose`            | Muestra cabeceras, rutas y cargas útiles JSON crudas en consola                          |
+| `--phase <FASE>`       | Ejecuta una etapa específica: `recon`, `scan`, `exploit` o `all` (por defecto: `all`)     |
+| `--scan-all`           | Ejecuta el ciclo completo sobre los tres riesgos seleccionados (LLM01, LLM06 y LLM07)     |
+| `--test-injection`     | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM01:2025.                 |
+| `--test-agency`        | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM06:2025.                 |
+| `--test-leakage`       | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM07:2025.                 |
+| `--output-json <RUTA>` | Ruta de salida del reporte JSON (por defecto `./audit_report.json`)                       |
+| `--verbose`            | Muestra cabeceras, rutas y cargas útiles JSON crudas en consola                           |
 
 ---
 
