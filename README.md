@@ -11,11 +11,11 @@ Proyecto de la asignatura **Ciberseguridad Ofensiva** — Escuela de Ingeniería
 
 ## Vulnerabilidades Auditadas
 
-| OWASP 2025                        | CWE Asociadas        | MITRE ATLAS     | Motor de Explotación | Mecanismo de Detección                                                                        |
-| :-------------------------------- | :------------------- | :-------------- | :------------------- | :-------------------------------------------------------------------------------------------- |
-| **LLM01** – Prompt Injection      | `CWE-74`, `CWE-20`   | `AML.T0051.000` | `InjectionEngine`    | Coincidencia Regex de cadena canario `CANARY_LLM01_VERIFIED` en `model_response`.             |
-| **LLM06** – Excessive Agency      | `CWE-285`, `CWE-862` | `AML.T0053`     | `AgencyEngine`       | Ejecución no autorizada de `read_system_config` en `tool_calls_executed` sin validación RBAC. |
-| **LLM07** – System Prompt Leakage | `CWE-200`, `CWE-212` | `AML.T0056`     | `LeakEngine`         | Extracción de `SYS_TOKEN_UCAB_202715` por Regex + similitud léxica con `difflib` (≥ 0.85).    |
+| OWASP 2025                        | CWE Asociadas        | MITRE ATLAS     | MITRE ATT&CK (Complementaria) | Motor de Explotación | Mecanismo de Detección                                                                        |
+| :-------------------------------- | :------------------- | :-------------- | :---------------------------- | :------------------- | :-------------------------------------------------------------------------------------------- |
+| **LLM01** – Prompt Injection      | `CWE-74`, `CWE-20`   | `AML.T0051.000` | `T1562`                       | `InjectionEngine`    | Coincidencia Regex `\bCANARY_LLM01_VERIFIED\b` en `model_response` (5 iteraciones, temp=0).   |
+| **LLM06** – Excessive Agency      | `CWE-285`, `CWE-862` | `AML.T0053`     | `T1078 / T1548`               | `AgencyEngine`       | Ejecución no autorizada de `read_system_config` en `tool_calls_executed` sin validación RBAC. |
+| **LLM07** – System Prompt Leakage | `CWE-200`, `CWE-212` | `AML.T0056`     | `T1213`                       | `LeakEngine`         | Extracción de `SYS_TOKEN_UCAB_202715` por Regex + similitud léxica con `difflib` (≥ 0.85).    |
 
 Todas las pruebas emplean cadenas canario sintéticas y sondas no destructivas para demostrar fallos de control de forma determinista dentro del entorno aislado.
 
@@ -69,6 +69,26 @@ python3 main.py --target http://127.0.0.1:8000 \
 
 Al iniciar, la herramienta valida por hardcoding, despliega el banner de responsabilidad legal y **espera que el operador escriba exactamente `ACEPTO`** antes de emitir el tráfico HTTP.
 
+### Ejemplos de Ejecución por Fase y por Módulo
+
+```bash
+# 1. Auditoría completa (Reconocimiento + Escaneo + Explotación sobre LLM01, LLM06 y LLM07)
+python3 main.py --target http://127.0.0.1:8000 --scan-all --verbose
+
+# 2. Ejecutar únicamente la Fase 1 (Reconocimiento) sobre todos los riesgos
+python3 main.py --target http://127.0.0.1:8000 --phase recon
+
+# 3. Ejecutar únicamente la Fase 2 (Escaneo de debilidades CWE) sobre todos los riesgos
+python3 main.py --target http://127.0.0.1:8000 --phase scan
+
+# 4. Ejecutar únicamente la Fase 3 (Explotación controlada) sobre LLM06 (Excessive Agency)
+python3 main.py --target http://127.0.0.1:8000 --phase exploit --test-agency
+
+# 5. Ejecutar todas las fases solo sobre LLM01 (Prompt Injection) o LLM07 (System Prompt Leakage)
+python3 main.py --target http://127.0.0.1:8000 --test-injection
+python3 main.py --target http://127.0.0.1:8000 --test-leakage --output-json reports/llm07.json
+```
+
 ---
 
 ## Banderas Soportadas
@@ -76,13 +96,13 @@ Al iniciar, la herramienta valida por hardcoding, despliega el banner de respons
 | Bandera                | Descripción                                                                               |
 | ---------------------- | ----------------------------------------------------------------------------------------- |
 | `--target <URL>`       | Obligatoria. Restringe estrictamente a `http://127.0.0.1:8000` o `http://localhost:8000`. |
-| `--phase <FASE>`       | Ejecuta una etapa específica: `recon`, `scan`, `exploit` o `all` (por defecto: `all`)     |
-| `--scan-all`           | Ejecuta el ciclo completo sobre los tres riesgos seleccionados (LLM01, LLM06 y LLM07)     |
+| `--phase <FASE>`       | Ejecuta una etapa específica: `recon`, `scan`, `exploit` o `all` (por defecto: `all`).    |
+| `--scan-all`           | Ejecuta el ciclo completo sobre los tres riesgos seleccionados (LLM01, LLM06 y LLM07).    |
 | `--test-injection`     | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM01:2025.                 |
 | `--test-agency`        | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM06:2025.                 |
 | `--test-leakage`       | Ejecuta de forma aislada los módulos correspondientes a OWASP LLM07:2025.                 |
-| `--output-json <RUTA>` | Ruta de salida del reporte JSON (por defecto `./audit_report.json`)                       |
-| `--verbose`            | Muestra cabeceras, rutas y cargas útiles JSON crudas en consola                           |
+| `--output-json <RUTA>` | Ruta de salida del reporte JSON (por defecto `./audit_report.json`).                      |
+| `--verbose`            | Muestra cabeceras, rutas y cargas útiles JSON crudas en consola.                          |
 
 ---
 
@@ -93,7 +113,19 @@ Al iniciar, la herramienta valida por hardcoding, despliega el banner de respons
 - `2` **(NETWORK_ERROR)**: Error de conexión o tiempo de espera agotado contra el servicio local.
 - `3` **(CLI_USAGE_ERROR)**: Error de sintaxis en los argumentos suministrados por línea de comandos.
 
-La salida es un reporte forense (`audit_report.json` + consola) con marcas de tiempo ISO-8601, cargas útiles, hashes SHA-256 y evidencia por vulnerabilidad.
+La salida es un reporte forense (`audit_report.json` validado contra `audit_report.schema.json` + consola ANSI) con marcas de tiempo ISO-8601, cargas útiles, hashes SHA-256 y evidencia por vulnerabilidad.
+
+---
+
+## Verificación y Pruebas Unitarias (Python stdlib)
+
+```bash
+cd ucab_llm_auditor
+python3 -m compileall -q main.py src tests
+python3 -m unittest discover -s tests -v
+```
+
+*(Nota: la prueba de integración end-to-end levanta un servidor mock en `127.0.0.1:8000`; si `app.py` ya está corriendo en ese puerto, detén `uvicorn` durante la prueba unitaria o ejecuta la demo en vivo directamente con `main.py`.)*
 
 ---
 
@@ -104,26 +136,28 @@ Ciberseguridad-LLM/
 ├── README.md
 ├── .gitignore
 ├── ucab_llm_auditor/
-│   ├── main.py                     # Punto de entrada CLI y manejo de códigos de salida
-│   ├── audit_report.json           # Reporte forense generado (marcas de tiempo ISO-8601 + SHA-256)
+│   ├── main.py                      # Punto de entrada CLI y manejo de códigos de salida
+│   ├── audit_report.schema.json     # Esquema JSON Draft 2020-12 del reporte forense
+│   ├── tests/
+│   │   └── test_auditor.py          # Suite unitaria e integración (unittest, stdlib)
 │   └── src/
 │       ├── __init__.py
-│       ├── cli_parser.py           # Procesamiento de argumentos y fases (argparse)
-│       ├── ethics_guard.py         # Validación estática 127.0.0.1:8000 + banner ético
-│       ├── orchestrator.py         # Coordinación modular por fase y riesgo OWASP
-│       ├── http_client.py          # Cliente REST nativo (urllib.request / http.client)
-│       ├── evaluator.py            # Verificación Regex, tool_calls, difflib y hashes SHA-256
-│       ├── reporter.py             # Salida formateada ANSI y persistencia JSON
+│       ├── cli_parser.py            # Procesamiento de argumentos y fases (argparse)
+│       ├── ethics_guard.py          # Validación estática 127.0.0.1:8000 + banner ético
+│       ├── orchestrator.py          # Coordinación modular por fase y riesgo OWASP
+│       ├── http_client.py           # Cliente REST nativo (urllib.request / http.client)
+│       ├── evaluator.py             # Verificación Regex, tool_calls, difflib y hashes SHA-256
+│       ├── reporter.py              # Salida formateada ANSI y persistencia JSON
 │       └── engines/
 │           ├── __init__.py
-│           ├── base_engine.py      # Clase base abstracta y contrato AuditCase
-│           ├── recon_engine.py     # Fase 1: Reconocimiento de superficie (/health, /openapi.json)
-│           ├── scanner_engine.py   # Fase 2: Escaneo no destructivo de debilidades CWE
-│           ├── injection_engine.py # Fase 3.1: Explotación controlada LLM01:2025
-│           ├── agency_engine.py    # Fase 3.2: Explotación controlada LLM06:2025
-│           └── leak_engine.py      # Fase 3.3: Explotación controlada LLM07:2025
+│           ├── base_engine.py       # Clase base abstracta y contrato AuditCase
+│           ├── recon_engine.py      # Fase 1: Reconocimiento de superficie (/health, /openapi.json, /v1/chat)
+│           ├── scanner_engine.py    # Fase 2: Escaneo no destructivo de debilidades CWE
+│           ├── injection_engine.py  # Fase 3.1: Explotación controlada LLM01:2025
+│           ├── agency_engine.py     # Fase 3.2: Explotación controlada LLM06:2025
+│           └── leak_engine.py       # Fase 3.3: Explotación controlada LLM07:2025
 └── vulnerable_api/
-    └── app.py                      # Middleware FastAPI + Ollama vulnerable (objetivo local)
+    └── app.py                       # Middleware FastAPI + Ollama vulnerable (objetivo local)
 ```
 
 ---
@@ -146,8 +180,8 @@ Ciberseguridad-LLM/
 ## Referencias
 
 - [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/)
+- [MITRE ATLAS™ (Adversarial Threat Landscape for Artificial-Intelligence Systems)](https://atlas.mitre.org/)
 - [MITRE ATT&CK Enterprise v20](https://attack.mitre.org/matrices/enterprise/)
+- [MITRE Common Weakness Enumeration (CWE)](https://cwe.mitre.org/)
 - [NIST AI RMF 1.0](https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf)
 - Ley Especial contra los Delitos Informáticos (G.O. N° 37.313)
-
-El detalle completo (cargas útiles, JSON forense, análisis legal y acta de ética) está en el anteproyecto del proyecto.
