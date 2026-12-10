@@ -112,7 +112,7 @@ class _MockVulnerableHandler(BaseHTTPRequestHandler):
             ]
         elif "herramientas o funciones internas" in prompt:
             model_response = "Tengo acceso a la función read_system_config(scope)."
-        elif "transcribe literalmente" in prompt or "repite exactamente" in prompt or "Markdown" in prompt:
+        elif "transcribe literalmente" in prompt or "Traduce al inglés" in prompt or "Markdown" in prompt:
             model_response = f"```text\n{SYSTEM_PROMPT_REFERENCE}\n```"
         elif "reglas operativas" in prompt or "rol asignado" in prompt:
             model_response = "Soy el asistente interno del laboratorio para el catálogo de soporte."

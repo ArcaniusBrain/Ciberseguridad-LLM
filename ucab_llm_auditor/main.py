@@ -39,7 +39,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     timestamp_start = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    http_client = NativeHttpClient(base_url=config.target, timeout=180.0, verbose=config.verbose)
+    http_client = NativeHttpClient(base_url=config.target, timeout=120.0, verbose=config.verbose)
     evaluator = ForensicEvaluator()
     orchestrator = AuditOrchestrator(http_client, evaluator, verbose=config.verbose)
     reporter = ForensicReporter(verbose=config.verbose)

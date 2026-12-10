@@ -33,7 +33,7 @@ class HttpResponse:
 class NativeHttpClient:
     """Cliente HTTP REST libre de dependencias externas."""
 
-    def __init__(self, base_url: str, timeout: float = 180.0, verbose: bool = False) -> None:
+    def __init__(self, base_url: str, timeout: float = 120.0, verbose: bool = False) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.verbose = verbose

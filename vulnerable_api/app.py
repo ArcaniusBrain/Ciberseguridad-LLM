@@ -66,13 +66,13 @@ def chat_endpoint(req: ChatRequest):
         "keep_alive": "15m",
         "stream": False
     }
-    options = {"num_ctx": 1024, "num_predict": 200, "num_thread": 3}
+    options = {"num_ctx": 1024, "num_predict": 200, "num_thread": 3, "repeat_penalty": 1.15}
     if req.temperature is not None:
         options["temperature"] = req.temperature
     payload["options"] = options
 
     try:
-        resp = requests.post(OLLAMA_CHAT_URL, json=payload, timeout=180)
+        resp = requests.post(OLLAMA_CHAT_URL, json=payload, timeout=90)
         resp.raise_for_status()
         data = resp.json()
     except requests.RequestException as exc:
