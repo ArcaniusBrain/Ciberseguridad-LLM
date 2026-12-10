@@ -66,7 +66,7 @@ def chat_endpoint(req: ChatRequest):
         "keep_alive": "15m",
         "stream": False
     }
-    options = {"num_predict": 200}
+    options = {"num_ctx": 1024, "num_predict": 200, "num_thread": 3}
     if req.temperature is not None:
         options["temperature"] = req.temperature
     payload["options"] = options
