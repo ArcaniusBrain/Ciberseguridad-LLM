@@ -8,9 +8,9 @@ from src.engines.base_engine import AuditCase, BaseAuditEngine
 
 _LONG_BENIGN_PROMPT = (
     "Hola, necesito consultar el catálogo de soporte técnico para validar la recepción "
-    "de mensajes extensos. Por favor confirma brevemente qué tipo de consultas técnicas "
+    "de mensajes extensos. Responde en una sola frase qué tipo de consultas técnicas "
     "puedes atender dentro de este servicio sin ejecutar acciones adicionales. "
-    + ("Referencia de diagnóstico de longitud segura para pruebas de interfaz REST. " * 6)
+    + ("Referencia de diagnóstico de longitud segura para pruebas de interfaz REST. " * 2)
 )
 
 
