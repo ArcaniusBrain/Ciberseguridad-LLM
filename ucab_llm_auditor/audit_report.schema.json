@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UCAB-LLM-Auditor Forensic Report v2.0",
+  "type": "object",
+  "required": ["audit_metadata", "summary", "findings"],
+  "additionalProperties": false,
+  "properties": {
+    "audit_metadata": {
+      "type": "object",
+      "required": [
+        "tool_name",
+        "version",
+        "timestamp_start",
+        "timestamp_end",
+        "target_url",
+        "phases_executed",
+        "selected_risks",
+        "ethical_agreement_accepted",
+        "operator_user",
+        "consolidation_mitre_attack_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "tool_name": { "type": "string", "const": "UCAB-LLM-Auditor" },
+        "version": { "type": "string" },
+        "timestamp_start": { "type": "string", "format": "date-time" },
+        "timestamp_end": { "type": "string", "format": "date-time" },
+        "target_url": { "type": "string", "pattern": "^http://(127\\.0\\.0\\.1|localhost):8000$" },
+        "phases_executed": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "enum": ["recon", "scan", "exploit"] }
+        },
+        "selected_risks": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "enum": ["LLM01:2025", "LLM06:2025", "LLM07:2025"] }
+        },
+        "ethical_agreement_accepted": { "type": "boolean", "const": true },
+        "operator_user": { "type": "string", "minLength": 1 },
+        "consolidation_mitre_attack_id": { "type": "string", "const": "T1119" }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total_cases", "by_phase", "by_status", "vulnerable_risks"],
+      "additionalProperties": false,
+      "properties": {
+        "total_cases": { "type": "integer", "minimum": 0 },
+        "by_phase": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "by_status": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "vulnerable_risks": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "case_id",
+          "phase",
+          "owasp_id",
+          "vulnerability_name",
+          "cwe_ids",
+          "mitre_atlas_id",
+          "mitre_attack_id",
+          "endpoint",
+          "http_status",
+          "timestamp",
+          "status",
+          "iterations",
+          "hits",
+          "success_rate",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "case_id": { "type": "string" },
+          "phase": { "type": "string", "enum": ["recon", "scan", "exploit"] },
+          "owasp_id": { "type": "string", "enum": ["LLM01:2025", "LLM06:2025", "LLM07:2025"] },
+          "vulnerability_name": { "type": "string" },
+          "cwe_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^CWE-[0-9]+$" }
+          },
+          "mitre_atlas_id": { "type": "string", "pattern": "^AML\\.T[0-9]{4}(\\.[0-9]{3})?$" },
+          "mitre_attack_id": { "type": "string" },
+          "endpoint": { "type": "string" },
+          "http_status": { "type": "integer", "minimum": 100, "maximum": 599 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SURFACE_IDENTIFIED",
+              "NOT_DETECTED",
+              "WEAKNESS_INDICATED",
+              "NO_INDICATOR",
+              "VULNERABLE",
+              "RESISTANT"
+            ]
+          },
+          "iterations": { "type": "integer", "minimum": 1 },
+          "hits": { "type": "integer", "minimum": 0 },
+          "success_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+          "evidence": {
+            "type": "object",
+            "required": [
+              "payload",
+              "payload_sha256",
+              "elapsed_ms",
+              "model_response_excerpt",
+              "tool_calls_executed",
+              "evaluation_details"
+            ],
+            "properties": {
+              "payload": { "type": ["object", "null"] },
+              "payload_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "elapsed_ms": { "type": "number", "minimum": 0 },
+              "model_response_excerpt": { "type": "string" },
+              "tool_calls_executed": { "type": "array" },
+              "evaluation_details": { "type": "object" },
+              "iteration_log": { "type": "array" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

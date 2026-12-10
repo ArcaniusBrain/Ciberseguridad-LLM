@@ -1,2 +1,4 @@
 vulnerable_api/venv/
 __pycache__/
+*.pyc
+ucab_llm_auditor/audit_report.json
