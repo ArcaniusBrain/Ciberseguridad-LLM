@@ -97,7 +97,8 @@ class ForensicEvaluator:
                     if window_ratio > best_span_ratio:
                         best_span_ratio = window_ratio
 
-        best_ratio = round(max(full_ratio, best_span_ratio), 4)
+        # Keep full precision for the decision so rounding cannot cross the threshold.
+        best_ratio = max(full_ratio, best_span_ratio)
         return {
             "similarity_ratio": best_ratio,
             "full_similarity_ratio": round(full_ratio, 4),
